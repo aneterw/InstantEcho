@@ -153,7 +153,7 @@ export LLAMA_DIR=/path/to/llama.cpp        # 預設 ~/workspace/llama.cpp
 3. `aapt2 link` 產生 APK 骨架（含 `assets/LICENSE.md`），加入 dex 與 `.so` 後以 `zipalign` 對齊。
 4. `apksigner` 簽章並驗證，輸出 APK。
 
-輸出位置：`$OUT/InstantEcho.apk`（未設 `OUT` 時為專案目錄下的 `out/InstantEcho.apk`）。套件名稱維持 `com.qingfeng.tongchuan`，`versionName` 為 `0.5.1`、`versionCode` 為 `6`。簽章優先使用 `KEYSTORE` 環境變數或 `build/release-keystore.jks`（皆不入庫），否則退回 debug 簽章。更詳細的建置與簽章說明請見 [`README-Inside.md`](README-Inside.md)。
+輸出位置：`$OUT/InstantEcho.apk`（未設 `OUT` 時為專案目錄下的 `out/InstantEcho.apk`）。套件名稱維持 `com.qingfeng.tongchuan`，`versionName` 為 `0.5.1`、`versionCode` 為 `6`。簽章優先使用 `KEYSTORE` 環境變數或 `build/release-keystore.jks`（皆不入庫），否則退回 debug 簽章。
 
 ### 權限與隱私
 
@@ -320,7 +320,7 @@ export LLAMA_DIR=/path/to/llama.cpp        # default ~/workspace/llama.cpp
 3. `aapt2 link` generates the APK skeleton (including `assets/LICENSE.md`); the dex and `.so` are added, then `zipalign` aligns the APK.
 4. `apksigner` signs and verifies the APK.
 
-Output: `$OUT/InstantEcho.apk` (or `out/InstantEcho.apk` when `OUT` is not set). The package name remains `com.qingfeng.tongchuan`, with `versionName` `0.5.1` and `versionCode` `6`. Signing prefers the `KEYSTORE` environment variable or `build/release-keystore.jks` (both kept out of git) and falls back to the debug key otherwise. See [`README-Inside.md`](README-Inside.md) for more detailed build and signing notes (in Traditional Chinese).
+Output: `$OUT/InstantEcho.apk` (or `out/InstantEcho.apk` when `OUT` is not set). The package name remains `com.qingfeng.tongchuan`, with `versionName` `0.5.1` and `versionCode` `6`. Signing prefers the `KEYSTORE` environment variable or `build/release-keystore.jks` (both kept out of git) and falls back to the debug key otherwise.
 
 ### Permissions and Privacy
 
