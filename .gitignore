@@ -1,0 +1,14 @@
+# build outputs
+/build/
+/build-native/
+/out/
+
+# Android / IDE / OS junk
+.gradle/
+local.properties
+*.apk
+*.apk.idsig
+*.iml
+.idea/
+.DS_Store
+Thumbs.db
