@@ -30,7 +30,9 @@ javac -encoding UTF-8 -source 8 -target 8 -cp "$ANDROID_JAR" -d build/classes @b
 "$BT/d8" --lib "$ANDROID_JAR" --min-api 26 --output build/apk \
   $(find build/classes -name "*.class")
 
-# 3) Package + sign (debug key generated once, kept in build/)
+# 3) Package + sign
+#    Release signing: set KEYSTORE (+ KEYSTORE_PASS / KEY_ALIAS / KEY_PASS),
+#    or drop release-keystore.jks into build/ (both gitignored). Falls back to debug key.
 mkdir -p build/assets
 cp LICENSE.md build/assets/LICENSE.md
 "$BT/aapt2" compile --dir res -o build/res.zip
@@ -38,12 +40,21 @@ cp LICENSE.md build/assets/LICENSE.md
   --manifest AndroidManifest.xml --min-sdk-version 26 --target-sdk-version 34 build/res.zip
 cd build/apk && zip -q -r ../unsigned.apk classes.dex lib && cd ../..
 "$BT/zipalign" -f 4 build/unsigned.apk build/aligned.apk
-if [ ! -f build/debug.keystore ]; then
-  keytool -genkeypair -keystore build/debug.keystore -storepass android -keypass android \
-    -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
-    -dname "CN=Android Debug,O=QingFeng,C=TW"
+KS="${KEYSTORE:-}"
+[ -z "$KS" ] && [ -f build/release-keystore.jks ] && KS=build/release-keystore.jks
+if [ -n "$KS" ]; then
+  "$BT/apksigner" sign --ks "$KS" --ks-pass "pass:${KEYSTORE_PASS:-android}" \
+    --key-pass "pass:${KEY_PASS:-${KEYSTORE_PASS:-android}}" \
+    --ks-key-alias "${KEY_ALIAS:-androiddebugkey}" \
+    --out "$OUT/InstantEcho.apk" build/aligned.apk
+else
+  if [ ! -f build/debug.keystore ]; then
+    keytool -genkeypair -keystore build/debug.keystore -storepass android -keypass android \
+      -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
+      -dname "CN=Android Debug,O=QingFeng,C=TW"
+  fi
+  "$BT/apksigner" sign --ks build/debug.keystore --ks-pass pass:android \
+    --out "$OUT/InstantEcho.apk" build/aligned.apk
 fi
-"$BT/apksigner" sign --ks build/debug.keystore --ks-pass pass:android \
-  --out "$OUT/InstantEcho.apk" build/aligned.apk
 "$BT/apksigner" verify --verbose "$OUT/InstantEcho.apk" | head -5
 ls -lh "$OUT/InstantEcho.apk"

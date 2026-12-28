@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/aneterw/InstantEcho/releases/latest"><img src="https://img.shields.io/badge/version-v0.5.0-blue" alt="Version"></a>
+  <a href="https://github.com/aneterw/InstantEcho/releases/latest"><img src="https://img.shields.io/badge/version-v0.5.1-blue" alt="Version"></a>
   <a href="https://github.com/aneterw/InstantEcho/releases/latest"><img src="https://img.shields.io/badge/platform-Android%208.0%2B%20arm64--v8a-green" alt="Platform"></a>
   <a href="LICENSE.md"><img src="https://img.shields.io/badge/license-InstantEcho%20License%201.0-orange" alt="License"></a>
 </p>
@@ -48,19 +48,22 @@
 - **第三方 LLM**：支援 OpenAI 相容 API（例如 NVIDIA NIM），可搜尋模型、選擇模型並測試翻譯速度。
 - **速度測試**：內建「測試翻譯（看速度）」，顯示譯文、翻譯耗時與每秒 token 數。
 - **首次啟動授權同意**：App 內含 `LICENSE.md`，必須同意授權條款與免責聲明才能使用。
+- **自動更新提示**：首頁標題旁的小徽章會在 GitHub 倉庫有新版本時顯示最新版本號，點擊後彈出「是否要升級到最新版本？」確認框；確認即從倉庫下載安裝檔並更新、重新開啟 App，取消則不做任何動作（不會自動彈窗打擾）。
+- **介面多語切換**：右上角下拉選單可切換繁體中文、简体中文、English、日本語、Español（預設依手機語言自動判斷）。
+- **思考區塊自動隱藏**：部分推理模型（如 `Index-Translate-2B.IQ4_XS.gguf`）會在譯文前輸出 thinking 區塊，App 會自動將其隱藏，只顯示譯文；其他模型與模式不受影響。
 
 ### 下載
 
-- 最新版本：[**v0.5.0**](https://github.com/aneterw/InstantEcho/releases/tag/v0.5.0)
+- 最新版本：[**v0.5.1**](https://github.com/aneterw/InstantEcho/releases/tag/v0.5.1)
 - 所有版本：[Releases](https://github.com/aneterw/InstantEcho/releases)
-- 安裝檔：`InstantEcho-v0.5.0.apk`
+- 安裝檔：`InstantEcho-v0.5.1.apk`
 - 系統需求：Android 8.0（API 26）以上、64 位元 ARM（arm64-v8a）手機。
 
-> 目前發布的 APK 使用開發用 debug 簽章，適合直接安裝測試；若要上架應用商店，請使用你自己的 release keystore 重新簽章（換簽章後須先解除安裝舊版）。
+> **v0.5.1 起使用 release keystore 簽章**（v0.5.0 為 debug 簽章）。若手機上已安裝 v0.5.0，簽章不同將無法覆蓋安裝，請先解除安裝 v0.5.0 再安裝 v0.5.1（對話紀錄會一併清除，請先備份）。之後的版本皆為同一把 release keystore，可直接覆蓋升級。
 
 ### 安裝與首次啟動
 
-1. 下載 `InstantEcho-v0.5.0.apk` 到手機，點開安裝（需允許「安裝未知應用程式」）。
+1. 下載 `InstantEcho-v0.5.1.apk` 到手機，點開安裝（需允許「安裝未知應用程式」）。
 2. 首次啟動會顯示「授權條款與免責聲明」（即 `LICENSE.md` 全文）。必須按「同意並繼續」才能使用；按「不同意並離開」會關閉 App。
 3. 第一次使用聆聽功能時會要求麥克風權限，請允許。
 4. 語音辨識與朗讀使用手機系統服務；若某語言朗讀沒有聲音，請到手機系統設定下載該語言的語音資料。
@@ -150,7 +153,7 @@ export LLAMA_DIR=/path/to/llama.cpp        # 預設 ~/workspace/llama.cpp
 3. `aapt2 link` 產生 APK 骨架（含 `assets/LICENSE.md`），加入 dex 與 `.so` 後以 `zipalign` 對齊。
 4. `apksigner` 簽章並驗證，輸出 APK。
 
-輸出位置：`$OUT/InstantEcho.apk`（未設 `OUT` 時為專案目錄下的 `out/InstantEcho.apk`）。套件名稱維持 `com.qingfeng.tongchuan`，`versionName` 為 `0.5.0`、`versionCode` 為 `5`。更詳細的建置與簽章說明請見 [`README-Inside.md`](README-Inside.md)。
+輸出位置：`$OUT/InstantEcho.apk`（未設 `OUT` 時為專案目錄下的 `out/InstantEcho.apk`）。套件名稱維持 `com.qingfeng.tongchuan`，`versionName` 為 `0.5.1`、`versionCode` 為 `6`。簽章優先使用 `KEYSTORE` 環境變數或 `build/release-keystore.jks`（皆不入庫），否則退回 debug 簽章。更詳細的建置與簽章說明請見 [`README-Inside.md`](README-Inside.md)。
 
 ### 權限與隱私
 
@@ -213,19 +216,22 @@ This project does not use Gradle. The build pipeline is CMake (NDK) + aapt2 + ja
 - **Third-party LLM**: supports OpenAI-compatible APIs (for example NVIDIA NIM), with model search, model selection, and translation speed testing.
 - **Speed test**: built-in "Test translation (check speed)" shows the translation, elapsed time, and tokens per second.
 - **License acceptance on first launch**: the app bundles `LICENSE.md` and requires you to agree to the license and disclaimer before use.
+- **Automatic update prompt**: a small badge next to the title on the home screen shows the latest version when the GitHub repository has a new release; tapping it opens an "Update to the latest version?" confirmation dialog. Confirming downloads the installer from the repository, updates the app, and reopens it; cancelling does nothing (no popup interrupts you on its own).
+- **Interface language switch**: the dropdown at the top right switches between Traditional Chinese, Simplified Chinese, English, Japanese, and Spanish (defaults to your phone's language).
+- **Thinking blocks hidden automatically**: some reasoning models (such as `Index-Translate-2B.IQ4_XS.gguf`) emit a thinking block before the translation; the app hides it automatically and shows only the translation. Other models and modes are unaffected.
 
 ### Download
 
-- Latest version: [**v0.5.0**](https://github.com/aneterw/InstantEcho/releases/tag/v0.5.0)
+- Latest version: [**v0.5.1**](https://github.com/aneterw/InstantEcho/releases/tag/v0.5.1)
 - All versions: [Releases](https://github.com/aneterw/InstantEcho/releases)
-- Installation file: `InstantEcho-v0.5.0.apk`
+- Installation file: `InstantEcho-v0.5.1.apk`
 - Requirements: Android 8.0 (API 26) or later, 64-bit ARM (arm64-v8a) phone.
 
-> The currently published APK is signed with a development debug key and is suitable for direct installation and testing. To publish on an app store, re-sign it with your own release keystore (after changing the signing key, you must uninstall the old version before installing the new one).
+> **v0.5.1 and later are signed with a release keystore** (v0.5.0 used a debug key). If v0.5.0 is already installed, the different signature prevents an in-place upgrade — uninstall v0.5.0 first, then install v0.5.1 (conversation history is removed with it, so back it up first). All later versions use the same release keystore and upgrade in place.
 
 ### Installation and First Launch
 
-1. Download `InstantEcho-v0.5.0.apk` to your phone and open it to install (allow "Install unknown apps" when prompted).
+1. Download `InstantEcho-v0.5.1.apk` to your phone and open it to install (allow "Install unknown apps" when prompted).
 2. On first launch, the app displays the "License & Disclaimer" (the full text of `LICENSE.md`). You must tap "Agree & Continue" to use the app; tapping "Decline & Exit" closes it.
 3. When you first use listening, the app requests microphone permission — please allow it.
 4. Speech recognition and read-aloud use the phone's system services. If a language has no read-aloud voice, download its voice data in the system settings.
@@ -314,7 +320,7 @@ export LLAMA_DIR=/path/to/llama.cpp        # default ~/workspace/llama.cpp
 3. `aapt2 link` generates the APK skeleton (including `assets/LICENSE.md`); the dex and `.so` are added, then `zipalign` aligns the APK.
 4. `apksigner` signs and verifies the APK.
 
-Output: `$OUT/InstantEcho.apk` (or `out/InstantEcho.apk` when `OUT` is not set). The package name remains `com.qingfeng.tongchuan`, with `versionName` `0.5.0` and `versionCode` `5`. See [`README-Inside.md`](README-Inside.md) for more detailed build and signing notes (in Traditional Chinese).
+Output: `$OUT/InstantEcho.apk` (or `out/InstantEcho.apk` when `OUT` is not set). The package name remains `com.qingfeng.tongchuan`, with `versionName` `0.5.1` and `versionCode` `6`. Signing prefers the `KEYSTORE` environment variable or `build/release-keystore.jks` (both kept out of git) and falls back to the debug key otherwise. See [`README-Inside.md`](README-Inside.md) for more detailed build and signing notes (in Traditional Chinese).
 
 ### Permissions and Privacy
 

@@ -6,6 +6,7 @@
 #include <vector>
 #include <mutex>
 #include <chrono>
+#include <cctype>
 #include <cstring>
 #include "llama.h"
 
@@ -26,6 +27,36 @@ static std::string jstr(JNIEnv * env, jstring s) {
 }
 static jstring mkstr(JNIEnv * env, const std::string & s) {
     return env->NewStringUTF(s.c_str());
+}
+
+// Strip leading reasoning-model thinking blocks so users see only the translation.
+static std::string strip_leading_think(const std::string & in) {
+    std::string cur = in;
+    size_t pos = 0;
+    std::string openTag = std::string(1, '<') + "think";
+    std::string closeTag = std::string(1, '<') + "/think";
+    while (true) {
+        size_t j = pos;
+        while (j < cur.size() && std::isspace((unsigned char) cur[j])) j++;
+        if (cur.compare(j, openTag.size(), openTag) == 0) {
+            size_t openEnd = cur.find('>', j);
+            if (openEnd == std::string::npos) return "";
+            size_t close = cur.find(closeTag, openEnd + 1);
+            if (close == std::string::npos) return "";
+            size_t closeEnd = cur.find('>', close);
+            if (closeEnd == std::string::npos) return "";
+            pos = closeEnd + 1;
+            continue;
+        }
+        if (cur.compare(j, closeTag.size(), closeTag) == 0) {
+            size_t closeEnd = cur.find('>', j);
+            if (closeEnd == std::string::npos) return "";
+            pos = closeEnd + 1;
+            continue;
+        }
+        break;
+    }
+    return cur.substr(pos);
 }
 
 extern "C" {
@@ -146,10 +177,11 @@ Java_com_qingfeng_tongchuan_LlamaBridge_nativeTranslate(
     long ms = (long) (sec * 1000);
     double tps = sec > 0 ? generated / sec : 0;
 
-    // Trim whitespace.
-    size_t a = out.find_first_not_of(" \t\r\n");
-    size_t b = out.find_last_not_of(" \t\r\n");
-    std::string clean = (a == std::string::npos) ? "" : out.substr(a, b - a + 1);
+    // Strip leading reasoning-model thinking blocks, then trim whitespace.
+    std::string cleaned = strip_leading_think(out);
+    size_t a = cleaned.find_first_not_of(" \t\r\n");
+    size_t b = cleaned.find_last_not_of(" \t\r\n");
+    std::string clean = (a == std::string::npos) ? "" : cleaned.substr(a, b - a + 1);
     if (clean.empty()) return mkstr(env, "ERR\t模型沒有輸出譯文");
     char head[64];
     snprintf(head, sizeof(head), "%ld\t%.1f\t", ms, tps);

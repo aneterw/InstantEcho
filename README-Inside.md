@@ -14,7 +14,7 @@ InstantEcho/
 ├── README.md                  ← 對外說明（中文在前、英文在後，可切換語言）
 ├── README-Inside.md           ← 本檔案（建置與內部說明）
 ├── LICENSE.md                 ← 授權條款與免責聲明（首次啟動需同意，打包進 APK assets）
-├── AndroidManifest.xml        ← App 宣告（package com.qingfeng.tongchuan 維持不變可覆蓋升級，versionName 0.5.0／versionCode 5，minSdk 26，targetSdk 34）
+├── AndroidManifest.xml        ← App 宣告（package com.qingfeng.tongchuan 維持不變可覆蓋升級，versionName 0.5.1／versionCode 6，minSdk 26，targetSdk 34）
 ├── build.sh                   ← 一鍵建置腳本（原生庫 + Java + 打包 + 簽章）
 ├── java/com/qingfeng/tongchuan/
 │   ├── MainActivity.java      ← 全部 UI 與邏輯（雙語顯示、語音辨識、TTS、歷史、設定、第三方 LLM）
@@ -88,14 +88,14 @@ export LLAMA_DIR=/path/to/llama.cpp        # 預設見上一節
 
 ### 簽章說明
 
-第一次建置會在 `build/debug.keystore` 自動產生 debug 簽章金鑰（密碼 `android`，alias `androiddebugkey`），
-之後重複使用同一把，所以自己編的新版可以直接覆蓋安裝舊版。套件名稱維持 `com.qingfeng.tongchuan` 不變，改名 InstantEcho 只是顯示名稱，覆蓋安裝會保留設定與紀錄。
-這是 debug 簽章，只適合自己安裝測試，不能上架 Play 商店；要正式發布請改用自己的 release keystore 簽章，
-並注意換簽章後必須先解除安裝舊版才能裝新版。
+**v0.5.1 起正式發布皆用 release keystore 簽章**：build.sh 依序尋找 `KEYSTORE` 環境變數（搭配 `KEYSTORE_PASS`／`KEY_ALIAS`／`KEY_PASS`）、`build/release-keystore.jks`；兩者都沒有時才退回 debug 簽章（在 `build/debug.keystore` 自動產生，密碼 `android`，alias `androiddebugkey`）。
+keystore 與密碼一律不入庫（`build/` 已在 `.gitignore`）。v0.5.1 使用的金鑰 alias 為 `goyoutubetv`。
+套件名稱維持 `com.qingfeng.tongchuan` 不變，改名 InstantEcho 只是顯示名稱，同簽章的版本覆蓋安裝會保留設定與紀錄。
+注意：v0.5.0 為 debug 簽章，與 release 簽章不同，安裝 v0.5.1 前必須先解除安裝 v0.5.0（紀錄會一併清除）；v0.5.1 之後的版本簽章相同，可直接覆蓋升級。
 
 ## 安裝到手機
 
-1. 把 `InstantEcho.apk` 傳到手機，點開安裝（需允許「安裝未知應用程式」）。
+1. 把 `InstantEcho.apk`（正式版檔名 `InstantEcho-v0.5.1.apk`）傳到手機，點開安裝（需允許「安裝未知應用程式」）。
 2. 系統需求：Android 8.0（API 26）以上、64 位元 ARM（arm64-v8a）手機。
 3. 第一次啟動會顯示 `LICENSE.md` 授權條款與免責聲明，必須按「同意並繼續」才能使用；按「不同意並離開」會關閉 App。
 4. 第一次按「開始聆聽」會要求麥克風權限，請允許。語音辨識與朗讀使用手機系統服務，
